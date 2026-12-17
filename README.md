@@ -78,7 +78,7 @@ npx wrangler deploy
 
 بعد النشر افتح عنوان Worker المنشور. ملفات الواجهة تُبنى إلى `dist` ويخدمها Cloudflare Workers Assets، بينما مسارات `/api/*` تمر عبر Worker.
 
-للنشر التلقائي من GitHub، أضف Repository Secrets باسم `CLOUDFLARE_API_TOKEN` و`CLOUDFLARE_ACCOUNT_ID` بعد إعداد `database_id` في `wrangler.toml`. ملف `.github/workflows/deploy.yml` يشغّل الاختبارات والفحص والبناء ثم يطبّق D1 migrations وينشر Worker. لا تفعّل النشر التلقائي قبل إنشاء قاعدة D1 ووضع معرّفها الصحيح.
+ملف GitHub Actions الحالي يشغّل فحص TypeScript والاختبارات وبناء Vite عند كل تحديث. النشر الفعلي إلى Cloudflare يتم بعد إنشاء قاعدة D1 وربط معرّفها الصحيح في `wrangler.toml`، ثم ضبط أسرار Cloudflare في إعدادات المستودع وتشغيل أوامر النشر الموضحة أعلاه. لا يوجد نشر سحابي تلقائي قبل اكتمال هذه الإعدادات.
 
 ## 5) التطوير المحلي
 
