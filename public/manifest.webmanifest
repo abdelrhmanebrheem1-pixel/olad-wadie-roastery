@@ -1,14 +1,14 @@
 {
-  "name": "محمصات أولاد وديع",
-  "short_name": "أولاد وديع",
-  "description": "مكسرات ولب وبن وفواكه مجففة من محمصات أولاد وديع",
+  "name": "الصافي للأعلاف",
+  "short_name": "الصافي",
+  "description": "مكسرات ولب وبن وفواكه مجففة من الصافي للأعلاف",
   "lang": "ar",
   "dir": "rtl",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
-  "background_color": "#faf7f1",
-  "theme_color": "#25170f",
+  "background_color": "#f5f4ec",
+  "theme_color": "#123426",
   "icons": [
     {"src":"/icons/icon-192.svg","sizes":"192x192","type":"image/svg+xml","purpose":"any maskable"},
     {"src":"/icons/icon-512.svg","sizes":"512x512","type":"image/svg+xml","purpose":"any maskable"}
