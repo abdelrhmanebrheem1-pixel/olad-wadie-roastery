@@ -17,6 +17,8 @@ export const UNIT_PRESETS: Record<string, { label: string; grams: number | null;
   g250:       { label: "250 جرام",    grams: 250,  step: 1,    min: 1,    modes: ["weight"] },
   g500:       { label: "500 جرام",    grams: 500,  step: 1,    min: 1,    modes: ["weight"] },
   gram:       { label: "جرام",        grams: 1,    step: 50,   min: 50,   modes: ["weight"] },
+  sack_50kg_pack: { label: "شيكارة 50 كيلو", grams: null, step: 1, min: 1, modes: ["package"] },
+  sack_25kg_pack: { label: "شيكارة 25 كيلو", grams: null, step: 1, min: 1, modes: ["package"] },
   pack:       { label: "عبوة",        grams: null, step: 1,    min: 1,    modes: ["package"] },
   jar:        { label: "برطمان",      grams: null, step: 1,    min: 1,    modes: ["package"] },
   box:        { label: "علبة",        grams: null, step: 1,    min: 1,    modes: ["package"] },
