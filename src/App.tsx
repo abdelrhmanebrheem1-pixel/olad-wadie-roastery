@@ -11,8 +11,8 @@ const defaultUnits=[['ton','طن'],['bag_50kg','شيكارة 50 كيلو'],['bag
 export default function App(){
  const [store,setStore]=useState<Store|null>(null),[home,setHome]=useState<any>(null),[products,setProducts]=useState<Product[]>([]),[categories,setCategories]=useState<Category[]>([]),[cart,setCart]=useState<CartLine[]>([]),[page,setPage]=useState<'home'|'catalog'|'cart'|'admin'>('home'),[query,setQuery]=useState(''),[category,setCategory]=useState(''),[catalogTotal,setCatalogTotal]=useState(0),[catalogPage,setCatalogPage]=useState(1),[loading,setLoading]=useState(true),[error,setError]=useState(''),[admin,setAdmin]=useState(false),[user,setUser]=useState<any>(null),[adminTab,setAdminTab]=useState('stats'),[notice,setNotice]=useState('');
  const [cartOpen,setCartOpen]=useState(false);
- useEffect(()=>{try{setCart(JSON.parse(localStorage.getItem('ow-cart')||'[]'))}catch{}; if(location.pathname.startsWith('/admin'))setPage('admin'); loadPublic(); checkAuth()},[]);
- useEffect(()=>{localStorage.setItem('ow-cart',JSON.stringify(cart))},[cart]);
+ useEffect(()=>{try{setCart(JSON.parse(localStorage.getItem('al-safi-cart')||'[]'))}catch{}; if(location.pathname.startsWith('/admin'))setPage('admin'); loadPublic(); checkAuth()},[]);
+ useEffect(()=>{localStorage.setItem('al-safi-cart',JSON.stringify(cart))},[cart]);
  async function loadPublic(){setLoading(true);try{const [s,h,p]=await Promise.all([api<any>('/api/store'),api<any>('/api/home'),api<any>('/api/products?page=1&pageSize=60')]);setStore(s);setCategories(s.categories||[]);setHome(h);setProducts(p.items||[]);setCatalogTotal(p.total||0);setCatalogPage(1)}catch(e:any){setError(e.message)}finally{setLoading(false)}}
  async function checkAuth(){try{const s=await api<any>('/api/admin/auth/status');setAdmin(!!s.authenticated);setUser(s.user)}catch{}}
  async function refreshProducts(){const p=await api<any>('/api/products?page=1&pageSize=60');setProducts(p.items||[]);setCatalogTotal(p.total||0);setCatalogPage(1)}
