@@ -1,4 +1,5 @@
 name = "olad-wadie-roastery"
+account_id = "ce9697e372170ababc0b95da396f5546"
 main = "worker/index.ts"
 compatibility_date = "2025-01-15"
 
