@@ -13,11 +13,10 @@ run_worker_first = ["/api/*"]
 [[d1_databases]]
 binding = "DB"
 database_name = "olad-wadie-db"
-# Replace with the id printed by: wrangler d1 create olad-wadie-db
-database_id = "REPLACE_WITH_YOUR_D1_DATABASE_ID"
+database_id = "215bec0b-08ee-4484-845e-93774eb2e56a"
 migrations_dir = "migrations"
 
 [vars]
 # Non-secret settings. Secrets (SETUP_TOKEN, CF_IMAGES_TOKEN) are set with `wrangler secret put`.
-CF_IMAGES_ACCOUNT_ID = ""
+CF_IMAGES_ACCOUNT_ID = "ce9697e372170ababc0b95da396f5546"
 CF_IMAGES_VARIANT = "public"
