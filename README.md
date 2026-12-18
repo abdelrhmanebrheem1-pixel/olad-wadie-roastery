@@ -1,4 +1,4 @@
-# محمصات أولاد وديع | OLAD WADIE ROASTERY
+# الصافي للأعلاف | AL SAFI FEEDS
 
 مشروع متجر إلكتروني عربي RTL مبني على React + Vite + TypeScript، وخادم Cloudflare Workers، وقاعدة بيانات Cloudflare D1. لا يستخدم Cloudflare R2.
 
