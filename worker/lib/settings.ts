@@ -32,7 +32,7 @@ export const SETTING_KEYS: Record<string, SettingKind> = {
 const DEFAULTS: Record<string, string> = {
   store_name: "الصافي للأعلاف",
   store_name_en: "AL SAFI FEEDS",
-  store_description: "محمصات أولاد وديع — مكسرات ولب وبن وفواكه مجففة وشوكولاتة وبوكسات هدايا.",
+  store_description: "الصافي للأعلاف — أعلاف المواشي والدواجن والأرانب والأسماك ومستلزمات المزارع.",
   logo_url: "",
   hero_title: "الصافي للأعلاف.. جودة تثق بها",
   hero_description: "نوفر أعلاف المواشي والدواجن والأرانب والأسماك ومستلزمات المزارع.",
