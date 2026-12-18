@@ -1,8 +1,8 @@
 {
-  "name": "olad-wadie-roastery",
+  "name": "al-safi-feeds",
   "version": "1.0.0",
   "private": true,
-  "description": "محمصات أولاد وديع — Arabic e-commerce on Cloudflare Workers + D1",
+  "description": "الصافي للأعلاف — Arabic e-commerce on Cloudflare Workers + D1",
   "type": "module",
   "scripts": {
     "dev": "vite",
