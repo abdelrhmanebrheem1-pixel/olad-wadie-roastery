@@ -30,12 +30,12 @@ export const SETTING_KEYS: Record<string, SettingKind> = {
 };
 
 const DEFAULTS: Record<string, string> = {
-  store_name: "محمصات أولاد وديع",
-  store_name_en: "OLAD WADIE ROASTERY",
+  store_name: "الصافي للأعلاف",
+  store_name_en: "AL SAFI FEEDS",
   store_description: "محمصات أولاد وديع — مكسرات ولب وبن وفواكه مجففة وشوكولاتة وبوكسات هدايا.",
   logo_url: "",
-  hero_title: "تحميص طازج.. وطعم الأصالة",
-  hero_description: "مكسرات وبن ولب وفواكه مجففة منتقاة بعناية.",
+  hero_title: "الصافي للأعلاف.. جودة تثق بها",
+  hero_description: "نوفر أعلاف المواشي والدواجن والأرانب والأسماك ومستلزمات المزارع.",
   hero_cta_text: "تسوّق الآن",
   hero_cta_link: "/shop",
   hero_image_url: "",
