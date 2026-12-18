@@ -31,24 +31,34 @@ export async function uploadImage(env: Env, file: File, kind: string): Promise<{
     throw new HttpError(501, "رفع الصور غير مفعّل. فعّل Cloudflare Images (راجع README) أو الصق رابط الصورة مباشرة.");
   }
   const bytes = await validateImage(file);
+  const accountId = env.CF_IMAGES_ACCOUNT_ID!.trim();
+  const token = env.CF_IMAGES_TOKEN!.trim();
+  if (!/^[a-f0-9]{32}$/i.test(accountId) || !token) {
+    throw new HttpError(503, "إعدادات Cloudflare Images غير صحيحة. راجع CF_IMAGES_ACCOUNT_ID وCF_IMAGES_TOKEN في إعدادات Worker.");
+  }
   const form = new FormData();
   form.append("file", new Blob([bytes as BlobPart], { type: sniff(bytes)! }), file.name || "upload");
   form.append("metadata", JSON.stringify({ kind, app: "olad-wadie" }));
   let res: Response;
   try {
-    res = await fetch(`https://api.cloudflare.com/client/v4/accounts/${env.CF_IMAGES_ACCOUNT_ID}/images/v1`, {
+    res = await fetch(`https://api.cloudflare.com/client/v4/accounts/${accountId}/images/v1`, {
       method: "POST",
-      headers: { Authorization: `Bearer ${env.CF_IMAGES_TOKEN}` },
+      headers: { Authorization: `Bearer ${token}` },
       body: form,
     });
   } catch {
     throw new HttpError(502, "تعذر الاتصال بخدمة الصور");
   }
   const data = (await res.json().catch(() => null)) as
-    | { success: boolean; result?: { id: string; variants: string[] }; errors?: { message: string }[] }
+    | { success: boolean; result?: { id: string; variants: string[] }; errors?: { code?: number; message: string }[] }
     | null;
   if (!res.ok || !data?.success || !data.result) {
-    throw new HttpError(502, `فشل رفع الصورة: ${data?.errors?.[0]?.message ?? res.status}`);
+    const firstError = data?.errors?.[0];
+    const detail = firstError?.code ? `${firstError.message} (Cloudflare ${firstError.code})` : firstError?.message;
+    if (res.status === 401 || res.status === 403) {
+      throw new HttpError(502, `Cloudflare رفض صلاحية رفع الصور (${res.status}). تأكد أن CF_IMAGES_TOKEN تابع لنفس الحساب ${accountId} وبصلاحية Account > Cloudflare Images > Edit، ثم احفظ السر وأعد نشر Worker. ${detail ?? ""}`.trim());
+    }
+    throw new HttpError(502, `فشل رفع الصورة (${res.status}): ${detail ?? "استجابة غير معروفة من Cloudflare"}`);
   }
   const variant = env.CF_IMAGES_VARIANT || "public";
   const url = data.result.variants.find((v) => v.endsWith("/" + variant)) ?? data.result.variants[0];
@@ -58,7 +68,7 @@ export async function uploadImage(env: Env, file: File, kind: string): Promise<{
 export async function deleteImage(env: Env, imageId: string | null | undefined) {
   if (!imageId || !imagesConfigured(env)) return;
   try {
-    await fetch(`https://api.cloudflare.com/client/v4/accounts/${env.CF_IMAGES_ACCOUNT_ID}/images/v1/${encodeURIComponent(imageId)}`, {
+    await fetch(`https://api.cloudflare.com/client/v4/accounts/${env.CF_IMAGES_ACCOUNT_ID?.trim()}/images/v1/${encodeURIComponent(imageId)}`, {
       method: "DELETE",
       headers: { Authorization: `Bearer ${env.CF_IMAGES_TOKEN}` },
     });
