@@ -7,7 +7,10 @@ export type SaleMode = "weight" | "package";
 
 /** Selling-unit presets. Weight units derive their price from the per-KG product price. */
 export const UNIT_PRESETS: Record<string, { label: string; grams: number | null; step: number; min: number; modes: SaleMode[] }> = {
-  kg:         { label: "كيلو",        grams: 1000, step: 0.25, min: 0.25, modes: ["weight"] },
+  ton:        { label: "طن",          grams: 1000000, step: 1, min: 1, modes: ["weight"] },
+  bag_50kg:   { label: "شيكارة 50 كيلو", grams: 50000, step: 1, min: 1, modes: ["weight"] },
+  bag_25kg:   { label: "شيكارة 25 كيلو", grams: 25000, step: 1, min: 1, modes: ["weight"] },
+  kg:         { label: "كيلو",        grams: 1000, step: 1, min: 1, modes: ["weight"] },
   half_kg:    { label: "نصف كيلو",    grams: 500,  step: 1,    min: 1,    modes: ["weight"] },
   quarter_kg: { label: "ربع كيلو",    grams: 250,  step: 1,    min: 1,    modes: ["weight"] },
   g100:       { label: "100 جرام",    grams: 100,  step: 1,    min: 1,    modes: ["weight"] },
