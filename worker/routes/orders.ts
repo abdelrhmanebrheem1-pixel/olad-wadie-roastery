@@ -60,7 +60,7 @@ export function registerOrders(r: Router) {
     const phone2 = phone2raw ? normalizePhone(phone2raw) : null;
     if (phone2raw && !phone2) throw new HttpError(400, "رقم الهاتف الإضافي غير صحيح");
     const address = str(cu, "address", "عنوان التوصيل", { min: 5, max: 300 });
-    const area = optStr(cu, "area", "المنطقة", 80);
+    const area = str(cu, "area", "المنطقة", { min: 2, max: 80 });
     const details = optStr(cu, "address_details", "تفاصيل العنوان", 300);
     const customerNotes = optStr(cu, "notes", "الملاحظات", 250);
 
@@ -72,8 +72,6 @@ export function registerOrders(r: Router) {
     if (pm.key !== "cod" && !/^https:\/\/imagedelivery\.net\/[A-Za-z0-9_-]+\/[A-Za-z0-9_-]+\/[A-Za-z0-9_-]+$/.test(proofUrl))
       throw new HttpError(400, "ارفع صورة إثبات التحويل قبل تأكيد الطلب");
     const notes = [customerNotes, proofUrl ? `إثبات الدفع: ${proofUrl}` : ""].filter(Boolean).join("\\n").slice(0, 500) || null;
-    const areas = deliveryAreas(settings);
-    if (areas.length && !areas.some((a) => a.name === area)) throw new HttpError(400, "يرجى اختيار المنطقة من القائمة");
 
     // Prices, units and totals are ALWAYS recomputed here; anything the browser sends is ignored.
     const quote = await buildQuote(c.env, parseCart(b.items), area);
@@ -117,7 +115,7 @@ export function registerOrders(r: Router) {
         await db.batch(stmts);
         return {
           ok: true, order_no: no, total: quote.total, subtotal: quote.subtotal, delivery_fee: quote.delivery_fee,
-          whatsapp: settings.whatsapp_number ? whatsappDigits(settings.whatsapp_number) : null,
+          whatsapp: whatsappDigits("01016199330"),
         };
       } catch (e) {
         const msg = String((e as Error)?.message ?? e);
