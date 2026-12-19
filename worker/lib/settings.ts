@@ -57,7 +57,7 @@ const DEFAULTS: Record<string, string> = {
   delivery_areas: "[]",
   min_order_amount: "0",
   currency_label: "ج.م",
-  payment_methods: '[{"key":"cod","label":"الدفع عند الاستلام","enabled":true},{"key":"vodafone_cash","label":"فودافون كاش","enabled":true},{"key":"instapay","label":"InstaPay","enabled":true}]',
+  payment_methods: '[{"key":"vodafone_cash","label":"فودافون كاش","enabled":true},{"key":"instapay","label":"InstaPay","enabled":true}]',
   vodafone_cash_number: "01016199330",
   instapay_number: "01559310311",
 };
@@ -80,24 +80,19 @@ export function deliveryAreas(settings: Record<string, string>): Array<{ name: s
 }
 
 export function paymentMethods(settings: Record<string, string>): Array<{ key: string; label: string; enabled: boolean }> {
+  const allowed = [
+    { key: "vodafone_cash", label: "فودافون كاش" },
+    { key: "instapay", label: "InstaPay" },
+  ];
   try {
     const parsed = JSON.parse(settings.payment_methods || DEFAULTS.payment_methods);
-    if (!Array.isArray(parsed)) return [{ key: "cod", label: "الدفع عند الاستلام", enabled: true }];
-    const methods = parsed.filter((x) => x && typeof x.key === "string" && typeof x.label === "string")
-      .map((x) => ({ key: x.key, label: x.label, enabled: x.enabled === true }));
-    const defaults = [
-      { key: "cod", label: "الدفع عند الاستلام", enabled: true },
-      { key: "vodafone_cash", label: "فودافون كاش", enabled: true },
-      { key: "instapay", label: "InstaPay", enabled: true },
-    ];
-    for (const method of defaults) if (!methods.some((m) => m.key === method.key)) methods.push(method);
-    return methods;
+    const configured = Array.isArray(parsed) ? parsed : [];
+    return allowed.map((method) => {
+      const saved = configured.find((x) => x && x.key === method.key);
+      return { ...method, enabled: saved ? saved.enabled === true : true };
+    });
   } catch {
-    return [
-      { key: "cod", label: "الدفع عند الاستلام", enabled: true },
-      { key: "vodafone_cash", label: "فودافون كاش", enabled: true },
-      { key: "instapay", label: "InstaPay", enabled: true },
-    ];
+    return allowed.map((method) => ({ ...method, enabled: true }));
   }
 }
 
