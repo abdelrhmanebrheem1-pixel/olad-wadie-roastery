@@ -90,7 +90,11 @@ export function paymentMethods(settings: Record<string, string>): Array<{ key: s
     for (const method of defaults) if (!methods.some((m) => m.key === method.key)) methods.push(method);
     return methods;
   } catch {
-    return [{ key: "cod", label: "الدفع عند الاستلام", enabled: true }];
+    return [
+      { key: "cod", label: "الدفع عند الاستلام", enabled: true },
+      { key: "vodafone_cash", label: "فودافون كاش", enabled: true },
+      { key: "instapay", label: "InstaPay", enabled: true },
+    ];
   }
 }
 
