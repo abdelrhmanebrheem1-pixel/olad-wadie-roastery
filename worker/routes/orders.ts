@@ -5,6 +5,7 @@ import { buildQuote, parseCart, type Quote } from "../lib/pricing";
 import { loadSettings, deliveryAreas, paymentMethods } from "../lib/settings";
 import { normalizePhone, oneOf, optStr, str, whatsappDigits } from "../lib/validate";
 import { localDayStartIso } from "../lib/time";
+import { imagesConfigured, uploadImage } from "../lib/images";
 
 export const ORDER_STATUSES = ["new", "confirmed", "preparing", "ready", "out_for_delivery", "completed", "cancelled"] as const;
 export const STATUS_LABELS: Record<string, string> = {
@@ -28,6 +29,19 @@ function newOrderNo() {
 
 export function registerOrders(r: Router) {
   // ───── public ─────
+  // Public payment-proof upload. The file is validated by content and stored in Cloudflare Images.
+  r.post("/api/payment-proof/upload", async (c) => {
+    await rateLimit(c.env.DB, `payment-proof:${c.ip}`, 6, 3600);
+    if (!imagesConfigured(c.env)) throw new HttpError(501, "رفع صور إثبات الدفع غير مفعّل حالياً");
+    if (Number(c.req.headers.get("content-length") || 0) > 9 * 1024 * 1024) throw new HttpError(413, "حجم الصورة يجب ألا يزيد عن 8 ميجابايت");
+    let form: FormData;
+    try { form = await c.req.formData(); } catch { throw new HttpError(400, "ملف الصورة غير صالح"); }
+    const file = form.get("file");
+    if (!(file instanceof File)) throw new HttpError(400, "اختر صورة إثبات الدفع أولاً");
+    const uploaded = await uploadImage(c.env, file, "payment-proof");
+    return { ok: true, url: uploaded.url };
+  });
+
   r.post("/api/cart/quote", async (c) => {
     await rateLimit(c.env.DB, `quote:${c.ip}`, 120, 60);
     const b = await readJson(c.req);
@@ -48,12 +62,16 @@ export function registerOrders(r: Router) {
     const address = str(cu, "address", "عنوان التوصيل", { min: 5, max: 300 });
     const area = optStr(cu, "area", "المنطقة", 80);
     const details = optStr(cu, "address_details", "تفاصيل العنوان", 300);
-    const notes = optStr(cu, "notes", "الملاحظات", 500);
+    const customerNotes = optStr(cu, "notes", "الملاحظات", 250);
 
     const settings = await loadSettings(c.env.DB);
     const methods = paymentMethods(settings).filter((m) => m.enabled);
     const pmKey = oneOf(b, "payment_method", "طريقة الدفع", methods.map((m) => m.key) as [string, ...string[]]);
     const pm = methods.find((m) => m.key === pmKey)!;
+    const proofUrl = typeof b.payment_proof_url === "string" ? b.payment_proof_url.trim() : "";
+    if (pm.key !== "cod" && !/^https:\/\/imagedelivery\.net\/[A-Za-z0-9_-]+\/[A-Za-z0-9_-]+\/[A-Za-z0-9_-]+$/.test(proofUrl))
+      throw new HttpError(400, "ارفع صورة إثبات التحويل قبل تأكيد الطلب");
+    const notes = [customerNotes, proofUrl ? `إثبات الدفع: ${proofUrl}` : ""].filter(Boolean).join("\\n").slice(0, 500) || null;
     const areas = deliveryAreas(settings);
     if (areas.length && !areas.some((a) => a.name === area)) throw new HttpError(400, "يرجى اختيار المنطقة من القائمة");
 
