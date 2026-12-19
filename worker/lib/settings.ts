@@ -27,6 +27,8 @@ export const SETTING_KEYS: Record<string, SettingKind> = {
   delivery_areas: "json",
   min_order_amount: "money",
   payment_methods: "json",
+  vodafone_cash_number: "phone",
+  instapay_number: "phone",
 };
 
 const DEFAULTS: Record<string, string> = {
@@ -53,7 +55,9 @@ const DEFAULTS: Record<string, string> = {
   free_delivery_over: "0",
   delivery_areas: "[]",
   min_order_amount: "0",
-  payment_methods: '[{"key":"cod","label":"الدفع عند الاستلام","enabled":true}]',
+  payment_methods: '[{"key":"cod","label":"الدفع عند الاستلام","enabled":true},{"key":"vodafone_cash","label":"فودافون كاش","enabled":true},{"key":"instapay","label":"InstaPay","enabled":true}]',
+  vodafone_cash_number: "01016199330",
+  instapay_number: "01559310311",
 };
 
 export async function loadSettings(db: D1Database): Promise<Record<string, string>> {
@@ -76,8 +80,15 @@ export function paymentMethods(settings: Record<string, string>): Array<{ key: s
   try {
     const parsed = JSON.parse(settings.payment_methods || DEFAULTS.payment_methods);
     if (!Array.isArray(parsed)) return [{ key: "cod", label: "الدفع عند الاستلام", enabled: true }];
-    return parsed.filter((x) => x && typeof x.key === "string" && typeof x.label === "string")
+    const methods = parsed.filter((x) => x && typeof x.key === "string" && typeof x.label === "string")
       .map((x) => ({ key: x.key, label: x.label, enabled: x.enabled === true }));
+    const defaults = [
+      { key: "cod", label: "الدفع عند الاستلام", enabled: true },
+      { key: "vodafone_cash", label: "فودافون كاش", enabled: true },
+      { key: "instapay", label: "InstaPay", enabled: true },
+    ];
+    for (const method of defaults) if (!methods.some((m) => m.key === method.key)) methods.push(method);
+    return methods;
   } catch {
     return [{ key: "cod", label: "الدفع عند الاستلام", enabled: true }];
   }
