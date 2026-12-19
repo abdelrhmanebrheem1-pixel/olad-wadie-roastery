@@ -44,7 +44,7 @@ const DEFAULTS: Record<string, string> = {
   hero_image_url: "",
   hero_mobile_image_url: "",
   contact_phone: "",
-  whatsapp_number: "",
+  whatsapp_number: "01016199330",
   store_address: "",
   opening_hours: "",
   social_facebook: "",
@@ -66,6 +66,7 @@ export async function loadSettings(db: D1Database): Promise<Record<string, strin
   const out = { ...DEFAULTS };
   const { results } = await db.prepare("SELECT key, value FROM store_settings").all<{ key: string; value: string }>();
   for (const row of results) out[row.key] = row.value;
+  out.whatsapp_number = "01016199330";
   return out;
 }
 
