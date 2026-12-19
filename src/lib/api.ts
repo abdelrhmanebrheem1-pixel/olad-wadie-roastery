@@ -14,3 +14,5 @@ export const del = (path:string) => api(path,{method:'DELETE'});
 export const money = (n:number|string|undefined) => `${Number(n||0).toLocaleString('ar-EG',{maximumFractionDigits:2})} ج.م`;
 export const qs = (o:Record<string,any>) => { const p=new URLSearchParams(); Object.entries(o).forEach(([k,v])=>{if(v!==undefined&&v!==null&&v!=='')p.set(k,String(v))}); return p.toString(); };
 export async function upload(file:File,kind:string){const fd=new FormData();fd.append('file',file);fd.append('kind',kind);return api<{url:string,image_id:string}>('/api/admin/upload',{method:'POST',body:fd});}
+
+export async function uploadPaymentProof(file:File){const fd=new FormData();fd.append('file',file);return api<{url:string}>('/api/payment-proof/upload',{method:'POST',body:fd});}
