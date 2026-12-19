@@ -2,7 +2,7 @@ import type { Router } from "../lib/http";
 import { HttpError, readJson } from "../lib/http";
 import { rateLimit } from "../lib/ratelimit";
 import { buildQuote, parseCart, type Quote } from "../lib/pricing";
-import { loadSettings, deliveryAreas, paymentMethods } from "../lib/settings";
+import { loadSettings, paymentMethods } from "../lib/settings";
 import { normalizePhone, oneOf, optStr, str, whatsappDigits } from "../lib/validate";
 import { localDayStartIso } from "../lib/time";
 import { imagesConfigured, uploadImage } from "../lib/images";
